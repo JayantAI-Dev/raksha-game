@@ -29,5 +29,12 @@
       "purpose": "maskable"
     }
   ],
-  "id": "./"
+  "id": "./",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://jayantai-dev.github.io/raksha-game/manifest.webmanifest"
+    }
+  ],
+  "prefer_related_applications": false
 }
