@@ -301,15 +301,21 @@ body.short .logo{margin-top:20px}
 'use strict';
 const $=id=>document.getElementById(id);
 let installEvt=null;
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const isStandalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||/[?&]app=1/.test(location.search);
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;syncInstall()});
-addEventListener('appinstalled',()=>{installEvt=null;syncInstall();try{toast('Raksha installed — open it from your home screen')}catch(e){}});
-function canOfferInstall(){if(isStandalone())return false;const N=window.RakshaNative;if(N&&N.platform!=='web')return false;if(location.protocol==='file:')return false;try{if(window.top!==window)return false}catch(e){return false}return true}
-function syncInstall(){const v=canOfferInstall();['bInstall','lgInstall'].forEach(id=>{const b=$(id);if(b)b.classList.toggle('hide',!v)})}
-async function doInstall(){if(installEvt){installEvt.prompt();let r=null;try{r=await installEvt.userChoice}catch(e){}installEvt=null;syncInstall();if(r&&r.outcome==='accepted')toast('Installing Raksha…');return}
- if(isIOS())modal('Install on iPhone / iPad','In Safari, tap the Share button (the square with an arrow), scroll down and tap "Add to Home Screen", then tap Add. Raksha then opens full screen from your home screen.');
- else modal('Install Raksha','Open your browser menu (⋮ or ⋯) and choose "Install app" or "Add to Home screen". On a computer in Chrome or Edge you can also click the install icon at the right end of the address bar. If Raksha is already installed, open it from your home screen or app list.')}
+const markInstalled=v=>LS.set('rk_installed',v?'1':'0');
+if(isStandalone())markInstalled(true);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;markInstalled(false);syncInstall()});
+addEventListener('appinstalled',()=>{installEvt=null;markInstalled(true);syncInstall();try{toast('Raksha installed — open it from your home screen')}catch(e){}});
+try{if(navigator.getInstalledRelatedApps)navigator.getInstalledRelatedApps().then(a=>{if(a&&a.length){markInstalled(true);syncInstall()}}).catch(()=>{})}catch(e){}
+function canOfferInstall(){if(isStandalone())return false;const N=window.RakshaNative;if(N&&N.platform!=='web')return false;if(location.protocol==='file:')return false;try{if(window.top!==window)return false}catch(e){return false}
+ if(installEvt)return true;
+ if(LS.get('rk_installed')==='1')return false;
+ return isIOS()}
+function syncInstall(){const v=canOfferInstall();['bInstall','lgInstall'].forEach(id=>{const b=document.getElementById(id);if(b)b.classList.toggle('hide',!v)})}
+async function doInstall(){if(installEvt){const ev=installEvt;installEvt=null;ev.prompt();let r=null;try{r=await ev.userChoice}catch(e){}if(r&&r.outcome==='accepted'){markInstalled(true);toast('Installing Raksha…')}syncInstall();return}
+ if(isIOS())modal('Install on iPhone / iPad','In Safari, tap the Share button (the square with an arrow), scroll down and tap "Add to Home Screen", then tap Add. Raksha then opens full screen from your home screen.')}
 const cvs=$('c'),ctx=cvs.getContext('2d');
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const pick=(a,R=Math.random)=>a[(R()*a.length)|0];
