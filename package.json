@@ -9,7 +9,8 @@
     "sync": "vite build && npx cap sync",
     "android": "vite build && npx cap sync android && npx cap open android",
     "ios": "vite build && npx cap sync ios && npx cap open ios",
-    "icons": "npx capacitor-assets generate"
+    "icons": "npx capacitor-assets generate",
+    "build:crazygames": "vite build --mode crazygames && find dist-crazygames -name '*.woff' -delete && cd dist-crazygames && rm -f ../raksha-crazygames.zip && zip -qr ../raksha-crazygames.zip ."
   },
   "dependencies": {
     "@capacitor-community/admob": "^8.5.1",
