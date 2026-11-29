@@ -1,0 +1,11 @@
+{
+  "appId": "in.raksha.shadowofkaal",
+  "appName": "Raksha: Shadow of Kaal",
+  "webDir": "www",
+  "android": { "backgroundColor": "#07050b" },
+  "ios": { "backgroundColor": "#07050b", "contentInset": "never" },
+  "plugins": {
+    "FirebaseAuthentication": { "skipNativeAuth": false, "providers": ["google.com", "apple.com"] },
+    "AdMob": {}
+  }
+}
