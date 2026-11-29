@@ -63,9 +63,12 @@ function tick() {
   setTimeout(tick, 1000);
 }
 
-async function check() {
-  if (checking || pending || !navigator.onLine) return;
+async function check(manual) {
+  if (pending) { if (manual) { hidden = false; tick(); } return 'update'; }
+  if (!navigator.onLine) return 'offline';
+  if (checking) return 'busy';
   checking = true;
+  let res = 'latest';
   try {
     const r = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
     if (r.ok) {
@@ -73,17 +76,19 @@ async function check() {
       let tried = null;
       try { tried = JSON.parse(sessionStorage.getItem('rk_upd') || 'null'); } catch (e) {}
       const justTried = tried && tried.b === v.build && Date.now() - tried.t < 120000; // the host may still be serving the old page for a moment
-      if (v.build && v.build !== BUILD && !justTried) { pending = v.build; tick(); }
+      if (v.build && v.build !== BUILD && (!justTried || manual)) { pending = v.build; res = 'update'; tick(); }
     }
-  } catch (e) {}
+  } catch (e) { res = 'offline'; }
   checking = false;
+  return res;
 }
+window.RK_checkUpdate = () => check(true);
 
 if (!Capacitor.isNativePlatform() && BUILD.indexOf('dev-') !== 0 || window.RK_UPD_TEST) {
-  window.addEventListener('load', () => setTimeout(check, 4000));
-  setInterval(check, EVERY);
+  window.addEventListener('load', () => setTimeout(() => check(), 4000));
+  setInterval(() => check(), EVERY);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-  window.addEventListener('focus', check);
-  window.addEventListener('online', check);
+  window.addEventListener('focus', () => check());
+  window.addEventListener('online', () => check());
 }
 window.RK_BUILD = BUILD;
