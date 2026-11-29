@@ -227,6 +227,7 @@ body.short .logo{margin-top:20px}
     <div class="panel acct" id="acct"></div>
     <div class="row" id="acctBtns"></div>
     <div class="row"><button class="btn sec" id="bPriv">PRIVACY POLICY</button><button class="btn sec" id="bDel" style="color:#ff9a8a">DELETE ACCOUNT</button></div>
+    <div class="row" style="align-items:center"><div class="small" id="verTxt" style="flex:1;text-align:left">Version —</div><button class="btn sec" id="bUpd" style="flex:none">CHECK FOR UPDATES</button></div>
     <button class="btn sec" id="setBack">BACK</button>
   </div>
 </div>
@@ -1520,7 +1521,7 @@ function buildShop(){const g=$('shG'),dl=dailyLeft();const cards=[];
  for(const k in IAP){const p=IAP[k],owned=(k==='remove_ads'&&PROFILE.noAds)||(k==='starter'&&PROFILE.owned.includes('devika')&&PROFILE.noAds);cards.push(`<div class="panel sc">${p.tag?`<span class="tag">${p.tag}</span>`:''}<h3>${p.t}</h3><p>${p.d}</p><button class="btn" data-sku="${k}" ${owned?'disabled':''}>${owned?'OWNED':p.p}</button></div>`)}
  g.innerHTML=cards.join('');g.querySelectorAll('[data-sku]').forEach(b=>b.onclick=()=>{AU.ui();buy(b.dataset.sku)});const f=g.querySelector('[data-free]');if(f)f.onclick=async()=>{AU.ui();if(await rewarded('daily_coins')){PROFILE.lastDaily=Date.now();addCoins(150);toast('+150 coins');buildShop()}};refreshCoins()}
 function openShop(){hideAll();$('shop').classList.remove('hide');buildShop()}
-function openSettings(){hideAll();$('settings').classList.remove('hide');syncSnd();const P0=PROFILE,N=NATIVE();
+function openSettings(){try{$('verTxt').textContent='Version '+(window.RK_BUILD||'dev').slice(0,7)}catch(e){}hideAll();$('settings').classList.remove('hide');syncSnd();const P0=PROFILE,N=NATIVE();
  $('acct').innerHTML='';const d=document.createElement('div');d.innerHTML=`<b style="font-family:Teko;font-size:22px;color:#ffcf8a">ACCOUNT</b><br>`;const t=document.createElement('span');t.textContent=P0.provider==='guest'?`Playing as guest (${P0.name}). Progress is saved on this device only.`:`Signed in with ${P0.provider==='google'?'Google':'Apple'} as ${P0.name}${P0.email?' · '+P0.email:''}. Progress syncs to your account.`;d.appendChild(t);$('acct').appendChild(d);
  const b=$('acctBtns');b.innerHTML='';const mk=(l,f,cls)=>{const x=document.createElement('button');x.className='btn '+(cls||'sec');x.style.flex='1';x.style.minWidth='0';x.textContent=l;x.onclick=()=>{AU.ui();f()};b.appendChild(x)};
  if(P0.provider==='guest'){mk('LINK GOOGLE',()=>signIn('google'));if(!(N&&(N.platform==='android'||(N.auth&&!N.apple))))mk('LINK APPLE',()=>signIn('apple'))}
@@ -1876,7 +1877,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='p
 on('bView',()=>setView(!SET.fpv));on('bPView',()=>setView(!SET.fpv));$('bv').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();AU.ui();setView(!SET.fpv)});
 {const tf=$('tF');tf.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();FIREHELD=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>tf.addEventListener(ev,()=>{FIREHELD=false}))}
 on('bInstall',doInstall);on('lgInstall',doInstall);
-on('cpHost',netHost);on('cpJoinBtn',()=>{showCoopView('join');lobbyStatus('Ask your friend for their 4-character room code.');setTimeout(()=>$('cpIn').focus(),50)});on('cpGo',()=>netJoin($('cpIn').value));
+on('bUpd',async()=>{const b=$('bUpd');b.disabled=true;b.textContent='CHECKING…';const r=window.RK_checkUpdate?await window.RK_checkUpdate():'none';b.disabled=false;b.textContent='CHECK FOR UPDATES';if(r==='latest'||r==='none')toast('You have the latest version');else if(r==='offline')toast('You are offline — try again later')});on('cpHost',netHost);on('cpJoinBtn',()=>{showCoopView('join');lobbyStatus('Ask your friend for their 4-character room code.');setTimeout(()=>$('cpIn').focus(),50)});on('cpGo',()=>netJoin($('cpIn').value));
 $('cpIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')netJoin($('cpIn').value)});
 on('cpBack',()=>{if(NET.host||NET.guest){netReset(true);showCoopView('home')}else toTitle()});on('cpShare',shareInvite);
 on('cpMode',()=>{NET.mode=NET.mode==='survival'?'story':'survival';NET.send({t:'lobby',mode:NET.mode,ch:NET.ch});lobbyRefresh()});
