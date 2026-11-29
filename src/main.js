@@ -7,5 +7,6 @@ import '@fontsource/tiro-devanagari-hindi/400.css';
 import { Peer } from 'peerjs';
 import './native-bridge.js';
 import './web-bridge.js';
+import './updater.js';
 
 window.Peer = Peer;
