@@ -24,6 +24,7 @@ const bridge = {
   auth: true,
   iap: true,
   apple: platform === 'ios',
+  peerOpts: CONFIG.coop || {},
 
   async init() {
     try { await ScreenOrientation.lock({ orientation: 'landscape' }); } catch (e) { console.warn('orientation', e); }

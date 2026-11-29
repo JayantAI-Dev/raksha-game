@@ -36,6 +36,7 @@ const web = {
   auth: hasFirebase,
   iap: false,
   apple: hasFirebase && !!CONFIG.web.appleSignIn,
+  peerOpts: CONFIG.coop || {},
 
   async init() {
     registerServiceWorker();

@@ -20,6 +20,12 @@ export const CONFIG = {
     appleSignIn: false,
   },
 
+  // ---------- CO-OP ----------
+  // Leave empty to use the free public PeerJS server. To make connections work on strict mobile
+  // networks, add a TURN server, e.g. config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' },
+  //   { urls: 'turn:YOUR_TURN_HOST:3478', username: '...', credential: '...' }] }
+  coop: {},
+
   // ---------- MOBILE APPS (Capacitor, later) ----------
   // AdMob ad unit IDs. These defaults are Google's public TEST units.
   admob: {
