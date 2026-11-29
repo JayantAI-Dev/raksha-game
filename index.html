@@ -121,6 +121,21 @@ body.short #title .small{display:none}body.short .logo h1{font-size:64px}body.sh
 .cpin{font-family:Teko;font-size:40px;letter-spacing:.3em;text-align:center;width:100%;background:#0b0612;color:#fff;border:1px solid rgba(255,190,120,.5);border-radius:12px;padding:6px 6px 2px;text-transform:uppercase;min-height:56px}
 .cpin:focus{outline:2px solid #ffb35c}
 body.short .cpcode{font-size:48px}body.short #coop h2{display:none}
+.room{width:min(620px,100%);display:flex;flex-direction:column;gap:8px;align-items:center}
+.rhead{display:flex;align-items:center;gap:14px;justify-content:center}
+.rhead .cpcode{font-size:44px}
+.slots{display:flex;gap:10px;width:100%}
+.slot{flex:1;display:flex;gap:10px;align-items:center;background:rgba(10,6,16,.7);border:1px solid rgba(255,190,120,.25);border-radius:14px;padding:8px;min-width:0;transition:border-color .3s,box-shadow .3s}
+.slot.on{border-color:#4ade80;box-shadow:0 0 18px rgba(74,222,128,.25)}
+.slot.wait{border-style:dashed}
+.slot canvas{width:58px;height:70px;border-radius:10px;flex:none;background:#120a18}
+.slot .nm{font-family:Teko;font-size:22px;line-height:1;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .role{font-family:Teko;font-size:13px;letter-spacing:.12em;color:#ffcf8a}
+.slot>div{text-align:left}.slot .st{font-size:13px;margin-top:3px;font-weight:700;white-space:nowrap}
+.slot .st.ok{color:#4ade80}.slot .st.wt{color:#fbbf24}.slot .st.rd{color:#60a5fa}
+.dots::after{content:'';animation:dots 1.4s steps(4) infinite}
+@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+body.short .slot canvas{width:46px;height:56px}body.short .room{gap:6px}body.short .room .btn{min-height:40px}
 #modal{z-index:40;background:rgba(0,0,0,.6)}
 #modal .panel{max-width:min(460px,92%);text-align:center;display:flex;flex-direction:column;gap:12px}
 #modal h3{font-family:Teko;font-size:30px;font-weight:500;color:#ffcf8a;line-height:1}
@@ -227,9 +242,14 @@ body.short .logo{margin-top:20px}
     <button class="btn sec" id="cpJoinBtn">JOIN WITH A CODE</button>
     <div class="small">Team up with a friend online for the story or Survival. Revive each other when one of you goes down. Works best when both of you are on Wi-Fi.</div>
   </div>
-  <div id="cpHostV" class="panel hide" style="width:min(560px,100%);display:flex;flex-direction:column;gap:8px;align-items:center">
-    <div class="small">ROOM CODE</div><div id="cpCode" class="cpcode">····</div>
-    <div class="row" style="justify-content:center"><button class="btn sec" id="cpShare">SHARE INVITE</button><button class="btn sec" id="cpMode">MODE: STORY</button><button class="btn sec" id="cpCh">CHAPTER 1</button></div>
+  <div id="cpHostV" class="panel room hide">
+    <div class="rhead"><div><div class="small">ROOM CODE</div><div id="cpCode" class="cpcode">····</div></div><button class="btn sec" id="cpShare">SHARE INVITE</button></div>
+    <div class="slots">
+      <div class="slot" id="slA"><canvas width="116" height="140"></canvas><div style="min-width:0"><div class="role">HOST</div><div class="nm">—</div><div class="st"></div></div></div>
+      <div class="slot" id="slB"><canvas width="116" height="140"></canvas><div style="min-width:0"><div class="role">PARTNER</div><div class="nm">—</div><div class="st"></div></div></div>
+    </div>
+    <div class="row" id="cpOpts" style="justify-content:center"><button class="btn sec" id="cpMode">MODE: STORY</button><button class="btn sec" id="cpCh">CHAPTER 1</button></div>
+    <div id="cpInfo" class="small hide" style="font-size:15px;color:#ffcf8a"></div>
     <div id="cpStatus" class="small" style="opacity:.95">Opening a room…</div>
     <button class="btn" id="cpStart" disabled>START TOGETHER</button>
   </div>
@@ -1081,7 +1101,7 @@ function hideAll(){['title','chap','how','pause','over','done','end','login','ag
 function showTouch(v){$('tb').classList.toggle('hide',!(v&&isTouch));$('bp').classList.toggle('hide',!v);$('bv').classList.toggle('hide',!v);$('tF').classList.toggle('hide',!(v&&isTouch&&SET.fpv));if(!v)FIREHELD=false}
 function syncSnd(){const vw='VIEW: '+(SET.fpv?'FIRST-PERSON':'TOP-DOWN');$('bView').textContent=vw;$('bPView').textContent=vw;$('bv').textContent=SET.fpv?'TOP':'FPV';const m='MUSIC: '+(SET.music?'ON':'OFF'),f='SOUND FX: '+(SET.sfx?'ON':'OFF'),a='AUTO-SHOOT: '+(SET.auto?'ON':'OFF');$('bMus').textContent=m;$('bPMus').textContent=m;$('bSfx').textContent=f;$('bPSfx').textContent=f;$('bAuto').textContent=a;$('bPAuto').textContent=a;$('tA').textContent=SET.auto?'AUTO\nON':'AUTO\nOFF';$('tA').classList.toggle('off',!SET.auto)}
 function tog(k){SET[k]=!SET[k];store.set('rk_'+k,SET[k]);AU.apply()}
-function toTitle(){if(NET.host||NET.guest)netReset(true);P2=null;if(!PROFILE){showLogin();return}if(NET.pending){const c=NET.pending;NET.pending=null;openCoop();$('cpIn').value=c;netJoin(c);return}hideAll();syncInstall();refreshCoins();G=null;P=null;state='title';AU.inten=0;AU.setKey(110);showTouch(false);$('title').classList.remove('hide');$('bPlay').textContent=save.un>0?'CONTINUE':'START MISSION'}
+function toTitle(){if(NET.host&&NET.on&&G){G=null;P=null;P2=null;state='title';AU.inten=0;showTouch(false);NET.ready=false;NET.send({t:'back'});hideAll();$('coop').classList.remove('hide');lobbyRefresh();return}if(NET.host||NET.guest)netReset(true);P2=null;if(!PROFILE){showLogin();return}if(NET.pending){const c=NET.pending;NET.pending=null;openCoop();$('cpIn').value=c;netJoin(c);return}hideAll();syncInstall();refreshCoins();G=null;P=null;state='title';AU.inten=0;AU.setKey(110);showTouch(false);$('title').classList.remove('hide');$('bPlay').textContent=save.un>0?'CONTINUE':'START MISSION'}
 function buildChapters(mode){const sv=mode==='survival';$('chT').textContent=sv?'SURVIVAL · PICK A CITY':'SELECT CHAPTER';$('chgrid').innerHTML=LEVELS.map((L,i)=>`<button class="card${i>save.un?' lock':''}" data-i="${i}" style="background:${L.grad}"><span class="h hi">${L.hi}</span><span class="n">${sv?'SURVIVAL':'CHAPTER '+(i+1)}</span><span class="c">${L.city}</span><span class="s">${sv?'BEST: '+(save['sv'+i]||0)+' WAVES':L.sub}</span></button>`).join('');
  $('chgrid').querySelectorAll('.card').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;if(i<=save.un){AU.init();AU.ui();goFull();if(sv)startSurvival(i);else startChapter(i)}}))}
 function goFull(){try{if(COARSE&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
@@ -1479,14 +1499,14 @@ function setView(v){SET.fpv=v;store.set('rk_fpv',v);syncSnd();if(!v){try{documen
 
 // ---------- CO-OP NETWORKING (PeerJS / WebRTC, host-authoritative)
 const ETN=['grunt','runner','heavy','sniper','drone'],BCOL=['255,60,90','255,230,90','255,90,200','255,180,60'];
-const NET={on:false,host:false,guest:false,peer:null,conn:null,code:'',partner:null,mode:'story',ch:0,lastRx:0,sendT:0,inT:0,eid:0,emap:new Map(),pending:null,
+const NET={on:false,host:false,guest:false,peer:null,conn:null,code:'',partner:null,mode:'story',ch:0,lastRx:0,sendT:0,inT:0,rtt:0,ready:false,meReady:false,hb:null,eid:0,emap:new Map(),pending:null,
  available(){return typeof window.Peer==='function'},
  opts(){const o=Object.assign({},(window.RakshaNative&&window.RakshaNative.peerOpts)||{},window.RK_PEER_OPTS||{});o.debug=0;return o},
  send(m){try{if(this.conn&&this.conn.open)this.conn.send(m)}catch(e){}},
  ev(m){if(this.host&&this.on)this.send(Object.assign({t:'e'},m))}};
 function mkCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<4;i++)c+=A[(Math.random()*A.length)|0];return c}
-function netReset(bye){if(bye)NET.send({t:'bye'});try{NET.conn&&NET.conn.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}Object.assign(NET,{on:false,host:false,guest:false,peer:null,conn:null,partner:null,code:''});P2=null}
-function netAttach(c){NET.conn=c;c.on('open',()=>{NET.on=true;NET.lastRx=performance.now();NET.send({t:'hello',name:PROFILE.name,av:PROFILE.avatar});if(NET.host)NET.send({t:'lobby',mode:NET.mode,ch:NET.ch});lobbyRefresh()});c.on('data',netRx);c.on('close',netLost);c.on('error',netLost)}
+function netReset(bye){if(bye)NET.send({t:'bye'});clearInterval(NET.hb);NET.hb=null;NET.ready=NET.meReady=false;NET.rtt=0;try{NET.conn&&NET.conn.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}Object.assign(NET,{on:false,host:false,guest:false,peer:null,conn:null,partner:null,code:''});P2=null}
+function netAttach(c){NET.conn=c;c.on('open',()=>{NET.on=true;NET.lastRx=performance.now();NET.ready=NET.meReady=false;clearInterval(NET.hb);NET.hb=setInterval(netBeat,1000);NET.send({t:'hello',name:PROFILE.name,av:PROFILE.avatar});if(NET.host)NET.send({t:'lobby',mode:NET.mode,ch:NET.ch});lobbyRefresh()});c.on('data',netRx);c.on('close',netLost);c.on('error',netLost)}
 function netHost(){if(!NET.available()){coopUnavailable();return}netReset(false);NET.host=true;NET.code=mkCode();NET.mode=NET.mode||'story';NET.ch=Math.min(save.un,4);showCoopView('host');lobbyRefresh();
  const peer=NET.peer=new window.Peer('raksha7-'+NET.code,NET.opts());
  peer.on('open',()=>lobbyRefresh());
@@ -1499,15 +1519,22 @@ function netJoin(code){if(!NET.available()){coopUnavailable();return}code=(code|
  peer.on('error',e=>{lobbyStatus(e&&e.type==='peer-unavailable'?'No game found with code '+code+'. Check the code with your friend.':'Could not connect ('+(e&&e.type||'network')+'). Try again, ideally on Wi-Fi.')});
  setTimeout(()=>{if(NET.guest&&!NET.on&&NET.code===code)lobbyStatus('Still connecting… if this takes long, both players should switch to Wi-Fi.')},9000)}
 function netLost(){if(!NET.host&&!NET.guest)return;const wasGuest=NET.guest,inGame=!!G;
- if(NET.host&&!inGame){NET.conn=null;NET.on=false;NET.partner=null;lobbyRefresh();return}
+ if(NET.host&&!inGame){try{NET.conn&&NET.conn.close()}catch(e){}clearInterval(NET.hb);NET.hb=null;NET.conn=null;NET.on=false;NET.partner=null;NET.ready=false;NET.rtt=0;lobbyRefresh();toast('Your partner left the room');return}
  netReset(false);
  if(inGame&&!wasGuest){P2=null;toast('Your partner left — carrying on solo');if(P.down){P.down=false;P.hp=0;die()}}
  else if(inGame&&wasGuest){G=null;modal('Connection lost','The host has left the game or the connection dropped.').then(()=>toTitle())}
  else{toast('Connection closed');showCoopView('home')}}
+// heartbeat runs on a timer (not the game loop) so dialogs, chapter cards and menus never look like a dropped connection
+function netBeat(){if(!NET.on)return;NET.send({t:'hb',ts:Math.round(performance.now())});const q=performance.now()-NET.lastRx;if(q>25000){netLost();return}if(!$('coop').classList.contains('hide'))lobbyRefresh()}
+function netQuiet(){return NET.on?performance.now()-NET.lastRx:0}
 function netRx(m){NET.lastRx=performance.now();if(!m||!m.t)return;
  switch(m.t){
- case'hello':NET.partner={name:String(m.name||'Agent').slice(0,24),av:AVATARS.some(a=>a.id===m.av)?m.av:'meera'};lobbyRefresh();if(NET.host)AU.pick();break;
+ case'hb':NET.send({t:'hba',ts:m.ts});break;
+ case'hba':NET.rtt=Math.max(1,Math.round(performance.now()-(+m.ts||0)));break;
+ case'rdy':NET.ready=!!m.v;lobbyRefresh();if(NET.host&&NET.ready)AU.pick();break;
+ case'hello':NET.partner={name:String(m.name||'Agent').slice(0,24),av:AVATARS.some(a=>a.id===m.av)?m.av:'meera'};lobbyRefresh();AU.pick();if(NET.host)toast(NET.partner.name+' joined your room');break;
  case'lobby':if(NET.guest){NET.mode=m.mode==='survival'?'survival':'story';NET.ch=clamp(m.ch|0,0,4);lobbyRefresh()}break;
+ case'back':if(NET.guest){G=null;P2=null;NET.meReady=false;state='title';showTouch(false);hideAll();$('coop').classList.remove('hide');lobbyRefresh();toast('Back in the room')}break;
  case'bye':netLost();break;
  // ---- guest side
  case'start':if(NET.guest){NET.mode=m.mode;NET.ch=m.ch|0;startMode(NET.mode,NET.ch)}break;
@@ -1524,7 +1551,7 @@ function netRx(m){NET.lastRx=performance.now();if(!m||!m.t)return;
  case'i':if(NET.host&&P2&&!P2.down&&!P2.dead){P2.x=+m.x||P2.x;P2.y=+m.y||P2.y;P2.ang=+m.a||0;P2.w=clamp(m.w|0,0,3);P2.dashT=m.d?.15:0;P2.walk=+m.k||P2.walk;P2.rl=m.r?1:0;P2.rlW=P2.w;if(m.fl)P2.flashT=.05}break;
  case'f':if(NET.host&&G&&P2&&alivePl(P2)){const w=WEAPONS[clamp(m.w|0,0,3)],dm=clamp(+m.dm||1,0,3);for(const [i,a] of (m.a||[]).slice(0,8).entries()){const lf=Math.min(w.range,+((m.r||[])[i])||w.range)/w.spd;G.pb.push({x:+m.x,y:+m.y,px:+m.x,py:+m.y,vx:Math.cos(a)*w.spd,vy:Math.sin(a)*w.spd,life:lf,max:lf,dmg:w.dmg*dm,col:m.c||w.col,pierce:w.pierce,hit:w.pierce?[]:null,w:m.w|0,own:2})}P2.flashT=.05;flashL(+m.x,+m.y,150,.8,.06,w.col)}break;
  case'g':if(NET.host&&G&&P2&&m.g){const g=m.g;G.gr.push({sx:+g.sx,sy:+g.sy,tx:+g.tx,ty:+g.ty,x:+g.sx,y:+g.sy,z:0,t:0,T:.65,bl:clamp(+g.bl||1,1,1.5)})}break}}
-function netSnap(dt){NET.sendT-=dt;if(NET.sendT>0||!NET.on)return;NET.sendT=1/20;const r1=v=>Math.round(v*10)/10,r=Math.round,f2=v=>+(+v||0).toFixed(2);
+function netSnap(dt){NET.sendT-=dt;if(NET.sendT>0||!NET.on)return;NET.sendT=1/20;const dc=NET.conn&&NET.conn.dataChannel;if(dc&&dc.bufferedAmount>48000)return;const r1=v=>Math.round(v*10)/10,r=Math.round,f2=v=>+(+v||0).toFixed(2);
  NET.send({t:'s',w:G.wave,ph:G.phase,sc:G.score,co:G.coins,k:G.kills,rem:G.queue.length+G.pend.length+G.en.length,fl:f2(G.flash),
   p:[r1(P.x),r1(P.y),f2(P.ang),r(P.hp),P.max,P.w,P.flashT>0?1:0,P.down?1:0,P.dashT>0?1:0,r1(P.walk),P.rl>0?1:0,f2(P.revT)],
   q:P2?[r(P2.hp),P2.max,P2.down?1:0,r1(P2.downT),f2(P2.revT),r1(P2.pu.shield)]:0,
@@ -1560,8 +1587,8 @@ function updGuest(dt){G.t+=dt;if(!P.dead)updPlayer(dt);
  G.pb=G.pb.filter(b=>b.life>0);
  for(const m of G.mo)m.t-=dt;for(const s of G.pend)s.t-=dt;
  tickFX(dt);
- NET.inT-=dt;if(NET.inT<=0&&NET.on){NET.inT=1/30;NET.send({t:'i',x:Math.round(P.x*10)/10,y:Math.round(P.y*10)/10,a:+P.ang.toFixed(2),w:P.w,d:P.dashT>0?1:0,k:Math.round(P.walk*10)/10,r:P.rl>0?1:0,fl:P.flashT>0?1:0})}
- if(NET.on&&performance.now()-NET.lastRx>9000)netLost()}
+ NET.inT-=dt;const gdc=NET.conn&&NET.conn.dataChannel;if(NET.inT<=0&&NET.on&&!(gdc&&gdc.bufferedAmount>24000)){NET.inT=1/30;NET.send({t:'i',x:Math.round(P.x*10)/10,y:Math.round(P.y*10)/10,a:+P.ang.toFixed(2),w:P.w,d:P.dashT>0?1:0,k:Math.round(P.walk*10)/10,r:P.rl>0?1:0,fl:P.flashT>0?1:0})}
+}
 // ---------- MODES
 function startMode(mode,ch){if(mode==='survival')startSurvival(ch);else startChapter(ch)}
 function startSurvival(ch){hideAll();const L=LEVELS[ch];const lv=genLevel(L,ch);G=newG(ch,L,lv,'survival');
@@ -1574,13 +1601,25 @@ function openCoop(){hideAll();$('coop').classList.remove('hide');if(!NET.host&&!
 function showCoopView(v){$('cpHome').classList.toggle('hide',v!=='home');$('cpHostV').classList.toggle('hide',v!=='host');$('cpJoinV').classList.toggle('hide',v!=='join')}
 function lobbyStatus(msg){$(NET.host?'cpStatus':'cpJStatus').textContent=msg}
 function lobbyLabel(){const L=LEVELS[NET.ch];return NET.mode==='survival'?'SURVIVAL · '+L.city:'CHAPTER '+(NET.ch+1)+' · '+L.city}
+function slotSet(id,who,role,st,cls,on){const el=$(id);el.classList.toggle('on',!!on);el.classList.toggle('wait',!who);el.querySelector('.role').textContent=role;el.querySelector('.nm').textContent=who?who.name:'Empty slot';const S=el.querySelector('.st');S.className='st '+cls;S.innerHTML=st;
+ const c=el.querySelector('canvas'),key=who?who.av:'';if(c._k!==key){c._k=key;const g=c.getContext('2d');if(who)drawPortrait(g,c.width,c.height,AVATARS[AVI(who.av)],1,false);else{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.fillStyle='rgba(255,255,255,.15)';g.font='700 64px Teko,sans-serif';g.textAlign='center';g.fillText('?',c.width/2,c.height/2+22)}}}
+function sig(){if(!NET.rtt)return'';const r=NET.rtt;return` · ${r<120?'●':r<300?'◐':'○'}${r}ms`}
 function lobbyRefresh(){if($('coop').classList.contains('hide'))return;
- if(NET.host){$('cpCode').textContent=NET.code||'····';$('cpMode').textContent='MODE: '+(NET.mode==='survival'?'SURVIVAL':'STORY');$('cpCh').textContent=lobbyLabel();$('cpStart').disabled=!(NET.on&&NET.partner);
-  $('cpStatus').textContent=NET.on&&NET.partner?`${NET.partner.name} joined as ${AVATARS[AVI(NET.partner.av)].name}. Ready when you are!`:(NET.peer&&NET.peer.open?'Waiting for your partner… share the code or invite link.':'Opening a room…')}
- else if(NET.guest){if(NET.on&&NET.partner)$('cpJStatus').textContent=`Connected to ${NET.partner.name}! Host picked ${lobbyLabel()}. Waiting for the host to start…`}}
+ const me={name:PROFILE?PROFILE.name:'You',av:PROFILE?PROFILE.avatar:'meera'},pt=NET.on&&NET.partner?NET.partner:null,quiet=netQuiet()>4000;
+ if(NET.host||(NET.guest&&NET.on)){showCoopView('host');$('cpCode').textContent=NET.code||'····';$('cpShare').classList.toggle('hide',!NET.host);$('cpOpts').classList.toggle('hide',!NET.host);$('cpInfo').classList.toggle('hide',NET.host);
+  $('cpMode').textContent='MODE: '+(NET.mode==='survival'?'SURVIVAL':'STORY');$('cpCh').textContent=lobbyLabel();$('cpInfo').textContent='MISSION: '+lobbyLabel();
+  const hostP=NET.host?me:pt,guestP=NET.host?pt:me;
+  slotSet('slA',hostP,NET.host?'HOST · YOU':'HOST',hostP?(NET.host?'In the room ✓':(quiet?'Connection weak…':'Connected ✓'+sig())):'',quiet&&!NET.host?'wt':'ok',!!hostP);
+  if(guestP){const rd=NET.host?NET.ready:NET.meReady;slotSet('slB',guestP,NET.host?'PARTNER':'PARTNER · YOU',(NET.host&&quiet)?'Connection weak…':(rd?'READY ✓':'Joined ✓ · not ready')+(NET.host?sig():''),rd?'ok':'rd',true)}
+  else slotSet('slB',null,'PARTNER','<span class="dots">Waiting to join</span>','wt',false);
+  const st=$('cpStart');
+  if(NET.host){st.textContent='START TOGETHER';st.disabled=!(pt&&NET.ready);
+   $('cpStatus').textContent=!(NET.peer&&NET.peer.open)?'Opening a room…':!pt?'Share the code or invite link — your partner appears here when they join.':NET.ready?`${pt.name} is ready. Start the mission!`:`${pt.name} has joined — waiting for them to tap READY.`}
+  else{st.disabled=false;st.textContent=NET.meReady?'NOT READY':"I'M READY";$('cpStatus').textContent=NET.meReady?'You are ready. Waiting for the host to start…':'Tap READY so the host can start the mission.'}}
+ else if(NET.guest){showCoopView('join')}}
 function shareInvite(){const url=location.origin+location.pathname+'?room='+NET.code,text=`Join my Raksha co-op mission! Room code: ${NET.code}`;
  if(navigator.share){navigator.share({title:'Raksha co-op',text,url}).catch(()=>{})}else{try{navigator.clipboard.writeText(text+' '+url).then(()=>toast('Invite link copied'),()=>toast('Code: '+NET.code))}catch(e){toast('Code: '+NET.code)}}}
-function partnerPanel(x,y,u){const p=P2;ctx.fillStyle='rgba(10,6,16,.62)';rr(x,y,170*u,32*u,8*u);ctx.fill();ctx.font=`700 ${13*u}px Teko,sans-serif`;ctx.fillStyle=p.down?'#ff8080':'#8cffa0';ctx.fillText((p.name||'Partner').toUpperCase().slice(0,16)+(p.down?' · DOWN':''),x+8*u,y+13*u);bar(x+8*u,y+17*u,154*u,8*u,p.hp/p.max,p.down?'#7f1d1d':'#0ea5e9','#8cffa0')}
+function partnerPanel(x,y,u){const p=P2;ctx.fillStyle='rgba(10,6,16,.62)';rr(x,y,170*u,32*u,8*u);ctx.fill();ctx.font=`700 ${13*u}px Teko,sans-serif`;const qt=netQuiet()>4000;ctx.fillStyle=qt?'#fbbf24':p.down?'#ff8080':'#8cffa0';ctx.fillText(qt?'WAITING FOR '+(p.name||'PARTNER').toUpperCase().slice(0,12)+(Math.floor(performance.now()/400)%2?' …':''):(p.name||'Partner').toUpperCase().slice(0,16)+(p.down?' · DOWN':''),x+8*u,y+13*u);bar(x+8*u,y+17*u,154*u,8*u,p.hp/p.max,p.down?'#7f1d1d':'#0ea5e9','#8cffa0')}
 
 // ---------- INPUT
 const keys={},mouse={x:0,y:0,down:false},stL={id:null,on:false,ox:0,oy:0,dx:0,dy:0,m:0},stR={id:null,on:false,ox:0,oy:0,dx:0,dy:0,m:0};
@@ -1609,7 +1648,7 @@ $('cpIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')
 on('cpBack',()=>{if(NET.host||NET.guest){netReset(true);showCoopView('home')}else toTitle()});on('cpShare',shareInvite);
 on('cpMode',()=>{NET.mode=NET.mode==='survival'?'story':'survival';NET.send({t:'lobby',mode:NET.mode,ch:NET.ch});lobbyRefresh()});
 on('cpCh',()=>{NET.ch=(NET.ch+1)%(Math.min(save.un,4)+1);NET.send({t:'lobby',mode:NET.mode,ch:NET.ch});lobbyRefresh()});
-on('cpStart',()=>{if(!(NET.on&&NET.partner))return;goFull();NET.send({t:'start',mode:NET.mode,ch:NET.ch});startMode(NET.mode,NET.ch)});
+on('cpStart',()=>{if(NET.guest){if(!NET.on)return;NET.meReady=!NET.meReady;NET.send({t:'rdy',v:NET.meReady});AU.ui();lobbyRefresh();return}if(!(NET.on&&NET.partner&&NET.ready))return;goFull();NET.send({t:'start',mode:NET.mode,ch:NET.ch});startMode(NET.mode,NET.ch)});
 on('bAg',openAgents);on('bShop',openShop);on('bSet',openSettings);on('agBack',toTitle);on('shBack',toTitle);on('setBack',toTitle);on('shRestore',restore);
 on('agPrev',()=>{agI=(agI+AVATARS.length-1)%AVATARS.length;showAgent()});on('agNext',()=>{agI=(agI+1)%AVATARS.length;showAgent()});on('agSel',agAction);
 on('lgG',()=>signIn('google'));on('lgA',()=>signIn('apple'));on('lgGuest',()=>signIn('guest'));on('bDel',deleteAccount);on('bRevive',revive);
